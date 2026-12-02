@@ -127,9 +127,15 @@ else
   AC_MSG_RESULT([no])
   AC_MSG_ERROR([${GREP} does not support option -o])
 fi
+dnl Parallel HDF5 can invoke an MPI compiler wrapper without printing its
+dnl include or library directories in h5pcc -show.
+HDF5_MPI_FLAGS=
+if "${H5CC}" -showconfig | ${GREP} -q 'Parallel HDF5: *yes'; then
+  HDF5_MPI_FLAGS=$("${HDF5_CC}" -show 2>/dev/null) || HDF5_MPI_FLAGS=
+fi
 [
 HDF5_LIBS=
-for arg in `${H5CC} -show -shlib`; do
+for arg in `${H5CC} -show -shlib` $HDF5_MPI_FLAGS; do
   case "$arg" in
     -Wl,*|-L*|-l*|/*/lib*.a|/*/lib*.so*) HDF5_LIBS="${HDF5_LIBS} ${arg}" ;;
   esac
@@ -153,7 +159,8 @@ fi
 
 echo 'int main() { return; }' > myconftest.c
 [
-HDF5_CPPFLAGS=`${H5CC} -show -c myconftest.c | ${GREP} -o "\-I[^[:space:]]\+" | tr "\n" " "`
+HDF5_CPPFLAGS=`{ ${H5CC} -show -c myconftest.c; echo "$HDF5_MPI_FLAGS"; } |
+  ${GREP} -o "\-I[^[:space:]]\+" | tr "\n" " "`
 ]
 rm -f myconftest.c
 

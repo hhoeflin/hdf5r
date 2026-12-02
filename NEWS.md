@@ -1,5 +1,6 @@
 # hdf5r 1.3.16
 
+- Use MPI compiler flags when building against a parallel HDF5 installation.
 - Fix configuration with CMake-built HDF5 installations that omit the high-level library from `h5cc`.
 
 # hdf5r 1.3.15
